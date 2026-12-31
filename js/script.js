@@ -156,6 +156,178 @@ function loadImage(source) {
     });
 }
 
+function readWebmVint(data, offset, isIdentifier = false) {
+    const firstByte = data[offset];
+    if (firstByte === undefined || firstByte === 0) {
+        throw new Error("The generated video has invalid WebM metadata.");
+    }
+
+    let marker = 0x80;
+    let length = 1;
+    while ((firstByte & marker) === 0) {
+        marker >>= 1;
+        length++;
+    }
+    if (length > (isIdentifier ? 4 : 8) || offset + length > data.length) {
+        throw new Error("The generated video has invalid WebM metadata.");
+    }
+
+    let value = firstByte & (marker - 1);
+    for (let index = 1; index < length; index++) {
+        value = value * 256 + data[offset + index];
+    }
+    return {
+        length,
+        value,
+        unknown: !isIdentifier && value === 2 ** (7 * length) - 1
+    };
+}
+
+function readWebmElement(data, offset, parentEnd) {
+    const id = readWebmVint(data, offset, true);
+    const size = readWebmVint(data, offset + id.length);
+    const payloadStart = offset + id.length + size.length;
+    const end = size.unknown ? parentEnd : payloadStart + size.value;
+    if (end > parentEnd || end < payloadStart) {
+        throw new Error("The generated video has invalid WebM metadata.");
+    }
+    return {
+        offset,
+        id: Array.from(data.subarray(offset, offset + id.length), byte => byte.toString(16).padStart(2, "0")).join(""),
+        idLength: id.length,
+        sizeLength: size.length,
+        size: size.value,
+        unknownSize: size.unknown,
+        payloadStart,
+        end
+    };
+}
+
+function encodeWebmSize(value, minimumLength) {
+    let length = minimumLength;
+    while (value > 2 ** (7 * length) - 2) {
+        length++;
+    }
+    if (length > 8) throw new Error("The generated video is too large to finalize.");
+
+    const encoded = new Uint8Array(length);
+    let remaining = value;
+    for (let index = length - 1; index >= 0; index--) {
+        encoded[index] = remaining % 256;
+        remaining = Math.floor(remaining / 256);
+    }
+    encoded[0] += 2 ** (8 - length);
+    return encoded;
+}
+
+function joinBytes(parts) {
+    const result = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));
+    let offset = 0;
+    parts.forEach(part => {
+        result.set(part, offset);
+        offset += part.length;
+    });
+    return result;
+}
+
+async function addWebmDuration(blob, durationMs) {
+    const data = new Uint8Array(await blob.arrayBuffer());
+    const segmentId = "18538067";
+    const infoId = "1549a966";
+    const durationId = "4489";
+    const scaleId = "2ad7b1";
+    let segment;
+    let offset = 0;
+
+    while (offset < data.length) {
+        const element = readWebmElement(data, offset, data.length);
+        if (element.id === segmentId) {
+            segment = element;
+            break;
+        }
+        if (element.unknownSize) break;
+        offset = element.end;
+    }
+    if (!segment) throw new Error("Could not locate WebM video metadata.");
+
+    let info;
+    offset = segment.payloadStart;
+    while (offset < segment.end) {
+        const element = readWebmElement(data, offset, segment.end);
+        if (element.id === infoId) {
+            info = element;
+            break;
+        }
+        if (element.unknownSize) break;
+        offset = element.end;
+    }
+    if (!info || info.unknownSize) throw new Error("Could not locate WebM duration metadata.");
+
+    let timecodeScale = 1000000;
+    let durationElement;
+    const infoChildren = [];
+    offset = info.payloadStart;
+    while (offset < info.end) {
+        const element = readWebmElement(data, offset, info.end);
+        if (element.id === scaleId) {
+            timecodeScale = 0;
+            for (let index = element.payloadStart; index < element.end; index++) {
+                timecodeScale = timecodeScale * 256 + data[index];
+            }
+            infoChildren.push(data.subarray(element.offset, element.end));
+        } else if (element.id === durationId) {
+            durationElement = element;
+        } else {
+            infoChildren.push(data.subarray(element.offset, element.end));
+        }
+        offset = element.end;
+    }
+    if (!timecodeScale || timecodeScale <= 0) {
+        throw new Error("The generated video has an invalid timecode scale.");
+    }
+
+    const durationValue = new Uint8Array(8);
+    new DataView(durationValue.buffer).setFloat64(0, durationMs * 1000000 / timecodeScale);
+    const durationBytes = joinBytes([
+        new Uint8Array([0x44, 0x89, 0x88]),
+        durationValue
+    ]);
+    if (durationElement) {
+        const durationHeader = joinBytes([
+            data.subarray(durationElement.offset, durationElement.offset + durationElement.idLength),
+            encodeWebmSize(durationValue.length, durationElement.sizeLength)
+        ]);
+        infoChildren.push(joinBytes([durationHeader, durationValue]));
+    } else {
+        infoChildren.push(durationBytes);
+    }
+
+    const infoPayload = joinBytes(infoChildren);
+    const infoHeader = joinBytes([
+        data.subarray(info.offset, info.offset + info.idLength),
+        encodeWebmSize(infoPayload.length, info.sizeLength)
+    ]);
+    const updatedInfo = joinBytes([infoHeader, infoPayload]);
+    const segmentPayload = joinBytes([
+        data.subarray(segment.payloadStart, info.offset),
+        updatedInfo,
+        data.subarray(info.end, segment.end)
+    ]);
+    const segmentHeader = joinBytes([
+        data.subarray(segment.offset, segment.offset + segment.idLength),
+        segment.unknownSize
+            ? data.subarray(segment.offset + segment.idLength, segment.payloadStart)
+            : encodeWebmSize(segmentPayload.length, segment.sizeLength)
+    ]);
+    const updatedData = joinBytes([
+        data.subarray(0, segment.offset),
+        segmentHeader,
+        segmentPayload,
+        data.subarray(segment.end)
+    ]);
+    return new Blob([updatedData], { type: blob.type });
+}
+
 function drawRoundedRect(context, x, y, width, height, radius) {
     context.beginPath();
     context.moveTo(x + radius, y);
@@ -315,6 +487,7 @@ async function downloadWishVideo() {
     videoStatus.textContent = "Preparing your personalized video…";
     let stream;
     let animationFrame;
+    let recordingDuration = videoDuration;
 
     try {
         await document.fonts.ready;
@@ -347,9 +520,10 @@ async function downloadWishVideo() {
             recorder.onerror = event => reject(event.error || new Error("Video recording failed."));
         });
 
+        const images = { campus, collegeLogo, departmentLogo };
+        drawWishVideoFrame(videoContext, videoCanvas.width, videoCanvas.height, images, displayName.textContent);
         recorder.start(250);
         const startedAt = performance.now();
-        const images = { campus, collegeLogo, departmentLogo };
         function renderFrame(now) {
             const elapsed = now - startedAt;
             drawWishVideoFrame(videoContext, videoCanvas.width, videoCanvas.height, images, displayName.textContent);
@@ -358,6 +532,7 @@ async function downloadWishVideo() {
             if (elapsed < videoDuration) {
                 animationFrame = requestAnimationFrame(renderFrame);
             } else {
+                recordingDuration = Math.max(videoDuration, elapsed);
                 recorder.stop();
             }
         }
@@ -365,7 +540,8 @@ async function downloadWishVideo() {
 
         const videoBlob = await finished;
         if (!videoBlob.size) throw new Error("The generated video is empty.");
-        const downloadUrl = URL.createObjectURL(videoBlob);
+        const finalizedVideo = await addWebmDuration(videoBlob, recordingDuration);
+        const downloadUrl = URL.createObjectURL(finalizedVideo);
         const link = document.createElement("a");
         const safeName = displayName.textContent.trim().replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "") || "guest";
         link.href = downloadUrl;
