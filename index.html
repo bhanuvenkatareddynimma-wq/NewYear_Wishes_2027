@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08111f">
+    <title>New Year 2027 | Ramachandra College of Engineering</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
+
+    <header class="college-header">
+        <img src="assets/college-logo-transparent.png" alt="Ramachandra College of Engineering" class="college-logo">
+    </header>
+
+    <main>
+        <section id="welcomeScreen" class="screen welcome-screen" aria-labelledby="welcomeTitle">
+            <article class="welcome-card">
+                <h1 id="welcomeTitle" class="time-greeting">Good evening</h1>
+
+                <form id="nameForm" novalidate>
+                    <label class="visually-hidden" for="userName">Enter your name</label>
+                    <div class="input-wrap">
+                        <span aria-hidden="true">✦</span>
+                        <input type="text" id="userName" placeholder="Enter your name" maxlength="40" autocomplete="name">
+                    </div>
+                    <p id="nameError" class="name-error" role="alert"></p>
+                    <button type="submit" id="enterBtn">
+                        Enter the celebration
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </form>
+            </article>
+        </section>
+
+        <section id="greetingScreen" class="screen greeting-screen hidden" aria-live="polite">
+            <article class="greeting-card">
+                <div class="emblem-ring">
+                    <img src="assets/raptor-logo.webp.jpeg" alt="AI and Data Science Raptor Department" class="raptor-logo">
+                </div>
+
+                <p class="special-title">A Special Greeting For</p>
+                <p class="welcome-heading">Welcome to</p>
+                <h1 class="year-text">2027</h1>
+                <div class="gold-line"><span>✦</span></div>
+                <h2 class="happy-new-year">Happy New Year</h2>
+                <h3 id="displayName" class="user-name">Student Name</h3>
+
+                <p class="wish-message">
+                    May this New Year bring you happiness, success, knowledge and endless opportunities.
+                    May your dreams shine brighter and every step lead you towards greatness.
+                </p>
+
+                <button id="downloadWishVideo" class="download-button" type="button">
+                    Download
+                </button>
+                <p id="videoStatus" class="video-status" role="status" aria-live="polite"></p>
+
+                <div class="signature">
+                    <p class="from-text">Warm Wishes From</p>
+                    <strong>Head of the Department</strong>
+                    <p>Artificial Intelligence &amp; Data Science</p>
+                    <span>Ramachandra College of Engineering, Eluru</span>
+                </div>
+
+                <button id="replayBtn" type="button">
+                    <span aria-hidden="true">↻</span>
+                    Celebrate again
+                </button>
+            </article>
+        </section>
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

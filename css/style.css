@@ -1,0 +1,420 @@
+
+:root {
+    --navy: #07111f;
+    --gold: #dfba62;
+    --gold-light: #f6dea0;
+    --white: #f8fafc;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    overflow-x: hidden;
+    color: var(--white);
+    font-family: "Montserrat", sans-serif;
+    background:
+        linear-gradient(120deg, rgba(4, 13, 25, 0.79), rgba(7, 17, 31, 0.64)),
+        url("../assets/campus-background.png") center 48% / cover fixed,
+        var(--navy);
+}
+
+#celebrationCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.college-header {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    z-index: 30;
+    width: auto;
+    height: auto;
+}
+
+.college-logo {
+    display: block;
+    width: min(320px, 58vw);
+    height: auto;
+    max-height: 74px;
+    object-fit: contain;
+}
+
+.screen {
+    position: relative;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 110px 20px 36px;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.welcome-card,
+.greeting-card {
+    position: relative;
+    z-index: 2;
+    width: min(680px, 100%);
+    text-align: center;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 26px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.07));
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    -webkit-backdrop-filter: blur(22px) saturate(135%);
+    backdrop-filter: blur(22px) saturate(135%);
+}
+
+.welcome-card::before,
+.greeting-card::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(130deg, rgba(255, 255, 255, 0.13), transparent 38%);
+    content: "";
+    pointer-events: none;
+}
+
+.welcome-card {
+    width: min(520px, 100%);
+    padding: 48px 36px 42px;
+}
+
+.welcome-card .time-greeting {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 30px;
+    color: var(--gold-light);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(38px, 7vw, 58px);
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+#nameForm {
+    width: min(430px, 100%);
+    margin: 0 auto;
+    display: grid;
+    gap: 12px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.input-wrap {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    border: 1px solid rgba(223, 186, 98, 0.38);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.055);
+}
+
+.input-wrap span {
+    width: 48px;
+    color: var(--gold);
+}
+
+.input-wrap input {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    padding-right: 18px;
+    color: white;
+    background: transparent;
+    font: 500 15px "Montserrat", sans-serif;
+}
+
+.input-wrap input::placeholder { color: #77849a; }
+.input-wrap:focus-within { border-color: var(--gold); box-shadow: 0 0 24px rgba(223, 186, 98, 0.12); }
+
+.name-error {
+    min-height: 0;
+    margin: 0;
+    color: #ff9e9e;
+    font-size: 12px;
+}
+
+.name-error:empty {
+    display: none;
+}
+
+#enterBtn,
+#replayBtn,
+#downloadWishVideo {
+    height: 54px;
+    border: 0;
+    border-radius: 12px;
+    color: #102034;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    font: 700 12px "Montserrat", sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(223, 186, 98, 0.16);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#enterBtn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+#enterBtn span { font-size: 18px; }
+#enterBtn:hover, #replayBtn:hover, #downloadWishVideo:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(223, 186, 98, 0.24); }
+#enterBtn:disabled, #replayBtn:disabled, #downloadWishVideo:disabled { cursor: wait; opacity: 0.75; transform: none; }
+
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0.55;
+}
+
+.orb-one {
+    width: 260px;
+    height: 260px;
+    left: -130px;
+    bottom: 8%;
+    border: 1px solid rgba(223, 186, 98, 0.16);
+}
+
+.orb-two {
+    width: 180px;
+    height: 180px;
+    right: -70px;
+    top: 24%;
+    border: 1px solid rgba(82, 143, 210, 0.18);
+}
+
+.greeting-screen {
+    background: transparent;
+}
+
+.greeting-card {
+    max-width: 620px;
+    padding: 28px 32px 24px;
+}
+
+.emblem-ring {
+    width: 138px;
+    height: 138px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(223, 186, 98, 0.35);
+    border-radius: 50%;
+    box-shadow: 0 0 38px rgba(223, 186, 98, 0.08);
+}
+
+.raptor-logo {
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    object-fit: contain;
+    background: white;
+}
+
+.special-title {
+    margin: 0;
+    font-size: 17px;
+}
+
+.welcome-heading {
+    margin: 2px 0 -12px;
+    color: #d9e1eb;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.year-text {
+    margin: 0;
+    color: var(--gold-light);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(76px, 12vw, 118px);
+    line-height: 1;
+    text-shadow: 0 8px 36px rgba(223, 186, 98, 0.16);
+}
+
+.gold-line {
+    width: 220px;
+    height: 1px;
+    margin: 4px auto 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.gold-line span {
+    color: var(--gold);
+    background: #091522;
+    padding: 0 10px;
+    font-size: 10px;
+}
+
+.happy-new-year {
+    margin: 8px 0 2px;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(30px, 5vw, 44px);
+    letter-spacing: 0.06em;
+}
+
+.user-name {
+    margin: 4px 0 12px;
+    color: var(--gold);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 28px;
+}
+
+.wish-message {
+    max-width: 520px;
+    margin: 0 auto 14px;
+    color: #bdc7d5;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.download-button {
+    position: relative;
+    z-index: 1;
+    min-height: 42px;
+    margin: 0 auto 8px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid rgba(246, 222, 160, 0.65) !important;
+    border-radius: 10px !important;
+    color: var(--gold-light) !important;
+    background: rgba(8, 17, 31, 0.35) !important;
+    box-shadow: none !important;
+    font-size: 10px !important;
+}
+
+.download-button span {
+    font-size: 16px;
+}
+
+.video-status {
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+    margin: 0 auto 8px;
+    color: var(--gold-light);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.video-status:empty {
+    display: none;
+}
+
+.signature {
+    display: grid;
+    gap: 2px;
+    color: #dbe3ed;
+}
+
+.signature .from-text {
+    margin: 0;
+    color: var(--gold);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 16px;
+}
+
+.signature strong {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 20px;
+}
+
+.signature p:not(.from-text) {
+    margin: 0;
+    font-size: 11px;
+}
+
+.signature span {
+    margin-top: 4px;
+    color: #7f8da0;
+    font-size: 9px;
+}
+
+#replayBtn {
+    width: 190px;
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+@media (max-height: 760px) and (min-width: 601px) {
+    .screen { padding-top: 100px; }
+    .emblem-ring { width: 112px; height: 112px; }
+    .raptor-logo { width: 94px; height: 94px; }
+    .welcome-card { padding-top: 36px; padding-bottom: 32px; }
+    .greeting-card { padding-top: 20px; }
+}
+
+@media (max-width: 600px) {
+    .college-header { top: 10px; left: 12px; }
+    .college-logo { width: min(260px, 70vw); max-height: 58px; }
+    .screen { min-height: 100svh; padding: 82px 16px 24px; }
+    .welcome-card { padding: 26px 16px 20px; border-radius: 22px; }
+    .welcome-card { padding: 38px 20px 32px; border-radius: 22px; }
+    .welcome-card .time-greeting { margin-bottom: 24px; font-size: 42px; }
+    .greeting-card { padding: 22px 16px 18px; border-radius: 22px; }
+    .emblem-ring { width: 112px; height: 112px; }
+    .raptor-logo { width: 96px; height: 96px; }
+    .special-title { font-size: 15px; }
+    .welcome-heading { font-size: 12px; }
+    .year-text { font-size: 82px; }
+    .happy-new-year { font-size: 32px; }
+    .wish-message { max-width: 340px; }
+}
+
+@media (max-width: 600px) and (max-height: 720px) {
+    .screen { padding-top: 90px; }
+    .welcome-card { padding-top: 28px; padding-bottom: 24px; }
+    .welcome-card .time-greeting { margin-bottom: 18px; font-size: 36px; }
+    .greeting-card { padding-top: 14px; padding-bottom: 12px; }
+    .emblem-ring { width: 88px; height: 88px; margin-bottom: 8px; }
+    .raptor-logo { width: 74px; height: 74px; }
+    .year-text { font-size: 68px; }
+    .happy-new-year { margin-top: 4px; }
+    .wish-message { margin-bottom: 8px; }
+    #replayBtn { margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
